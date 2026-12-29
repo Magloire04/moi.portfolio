@@ -1,20 +1,36 @@
 import Image from 'next/image';
+import type { CSSProperties } from 'react';
 import { bio, methodPoints } from '@/content/about';
+import { profile } from '@/content/profile';
 import type { Locale, Settings } from '@/lib/types';
 
-const NAME = 'Elisée Magloire Atonde';
-const ROLE_KICKER = {
-  fr: 'TECHNUM · Développeur full-stack · Bénin',
-  en: 'TECHNUM · Full-stack developer · Benin',
-};
+const NAME = 'Elisée Magloire ATONDE';
 const CONTACT_EMAIL = 'elisee.atonde@bytechnum.com';
-const METHOD_HEADING = { fr: 'Méthode', en: 'Method' };
-const AVAILABLE = { fr: 'Disponible pour de nouveaux mandats', en: 'Available for new engagements' };
-const NOT_AVAILABLE = { fr: 'Actuellement complet', en: 'Currently fully booked' };
-const PRODUCT_COUNT = {
-  fr: (n: number) => `${n} produits en production`,
-  en: (n: number) => `${n} products in production`,
-};
+
+const COPY = {
+  fr: {
+    available: 'Disponible pour de nouveaux mandats',
+    unavailable: 'Actuellement complet',
+    products: (count: number) => `${count} projets en ligne`,
+    cv: 'Télécharger mon CV',
+    cvSoon: 'CV en PDF : à venir',
+    photo: 'Photo à venir',
+    timeline: 'Mon parcours',
+    timelineSoon: 'Les étapes de mon parcours arrivent ici.',
+    method: 'Ma méthode',
+  },
+  en: {
+    available: 'Available for new engagements',
+    unavailable: 'Currently fully booked',
+    products: (count: number) => `${count} projects online`,
+    cv: 'Download my resume',
+    cvSoon: 'PDF resume: coming soon',
+    photo: 'Photo coming soon',
+    timeline: 'My background',
+    timelineSoon: 'The steps of my background will appear here.',
+    method: 'My method',
+  },
+} as const;
 
 export function AboutPage({
   locale,
@@ -25,73 +41,69 @@ export function AboutPage({
   settings?: Settings;
   projectCount?: number;
 }) {
+  const copy = COPY[locale];
+  const { photo, cv, milestones } = profile;
+
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16 sm:py-24">
-      <div className="grid gap-12 sm:grid-cols-[260px_minmax(0,1fr)] sm:gap-16">
-        <aside className="sm:sticky sm:top-24 sm:self-start">
-          <Image
-            src="/icon.png"
-            alt=""
-            width={96}
-            height={96}
-            className="rounded-full border border-mist bg-ice p-4"
-          />
-          <h1 className="mt-5 font-display text-2xl font-semibold leading-tight">{NAME}</h1>
-          <p className="mt-2 font-mono text-xs uppercase tracking-wide text-slate">{ROLE_KICKER[locale]}</p>
-
-          <ul className="mt-6 flex flex-col items-start gap-2">
-            <li>
-              <a
-                href="https://bytechnum.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full border border-mist px-3 py-1 font-mono text-xs hover:border-blue hover:text-blue"
-              >
-                bytechnum.com ↗
-              </a>
-            </li>
-            <li>
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="rounded-full border border-mist px-3 py-1 font-mono text-xs hover:border-blue hover:text-blue"
-              >
-                {CONTACT_EMAIL}
-              </a>
-            </li>
+    <div className="page">
+      <div className="profile">
+        <div className="profile__text">
+          <h1>{NAME}</h1>
+          <p className="lead">{bio[locale]}</p>
+          <ul className="profile__facts">
+            {settings && <li>{settings.availableForWork ? copy.available : copy.unavailable}</li>}
+            {typeof projectCount === 'number' && <li>{copy.products(projectCount)}</li>}
           </ul>
+          <div className="actions">
+            {cv ? (
+              <a className="btn btn--primary" href={cv} download>
+                {copy.cv}
+              </a>
+            ) : (
+              <p>{copy.cvSoon}</p>
+            )}
+            <a className="text-link" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
+          </div>
+        </div>
+        {photo ? (
+          <Image className="profile__photo" {...photo} alt={NAME} priority unoptimized />
+        ) : (
+          <p className="profile__photo slot">{copy.photo}</p>
+        )}
+      </div>
 
-          {settings && (
-            <p className="mt-4 flex items-center gap-2 font-mono text-xs text-slate">
-              <span
-                aria-hidden="true"
-                className={`inline-block h-2 w-2 rounded-full ${settings.availableForWork ? 'bg-blue' : 'bg-slate'}`}
-              />
-              {settings.availableForWork ? AVAILABLE[locale] : NOT_AVAILABLE[locale]}
-            </p>
-          )}
-
-          {typeof projectCount === 'number' && (
-            <p className="mt-4 font-mono text-xs text-slate">{PRODUCT_COUNT[locale](projectCount)}</p>
-          )}
-        </aside>
-
-        <div className="border-t border-mist pt-10 sm:border-t-0 sm:pt-0">
-          <p className="text-lg leading-8 text-ink">{bio[locale]}</p>
-
-          <h2 className="mt-16 font-display text-2xl font-semibold">{METHOD_HEADING[locale]}</h2>
-          <ol className="mt-8 space-y-8">
-            {methodPoints.map((point, index) => (
-              <li key={point.id} className="flex gap-5 border-t border-mist pt-6 first:border-t-0 first:pt-0">
-                <span className="font-mono text-sm text-slate">{String(index + 1).padStart(2, '0')}</span>
+      <section className="section" aria-labelledby="timeline-title">
+        <h2 id="timeline-title">{copy.timeline}</h2>
+        {milestones.length > 0 ? (
+          <ol className="timeline">
+            {milestones.map((milestone) => (
+              <li key={milestone.title.fr}>
+                <p className="timeline__when">{milestone.when[locale]}</p>
                 <div>
-                  <h3 className="font-medium">{point.title[locale]}</h3>
-                  <p className="mt-1 text-sm text-slate">{point.body[locale]}</p>
+                  <h3>{milestone.title[locale]}</h3>
+                  {milestone.detail && <p>{milestone.detail[locale]}</p>}
                 </div>
               </li>
             ))}
           </ol>
-        </div>
-      </div>
+        ) : (
+          <p className="slot">{copy.timelineSoon}</p>
+        )}
+      </section>
+
+      <section className="section" aria-labelledby="method-title">
+        <h2 id="method-title">{copy.method}</h2>
+        <ol className="sheets">
+          {methodPoints.map((point, index) => (
+            <li key={point.id} style={{ '--rank': index } as CSSProperties}>
+              <h3>{point.title[locale]}</h3>
+              <p>{point.body[locale]}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }

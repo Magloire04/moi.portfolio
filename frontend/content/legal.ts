@@ -80,7 +80,7 @@ export const privacyPolicySections: LegalSection[] = [
     id: 'changes',
     heading: { fr: 'Modifications', en: 'Changes' },
     body: {
-      fr: 'Cette politique peut être mise à jour ; la date en haut de page reflète la dernière révision.',
+      fr: 'Cette politique peut être mise à jour ; la date en haut de page reflète la dernière révision.',
       en: 'This policy may be updated; the date at the top of the page reflects the latest revision.',
     },
   },

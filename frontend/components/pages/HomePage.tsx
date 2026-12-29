@@ -1,9 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { SealScene } from '@/components/home/SealScene';
-import { homeProjects } from '@/content/home';
+import { StackScene } from '@/components/home/StackScene';
 import { getDictionary } from '@/content/i18n';
-import { getScreenshotUrl } from '@/lib/api';
+import { describeProject } from '@/lib/projects';
 import type { Locale, Project, Settings } from '@/lib/types';
 
 const TECHNUM_URL = 'https://bytechnum.com';
@@ -13,8 +12,6 @@ const COPY = {
     lead: 'Développeur full-stack au Bénin, je conçois et sécurise des applications web.',
     projects: { href: '/projets', label: 'Voir mes projets' },
     background: { href: '/a-propos', label: 'Mon parcours' },
-    signLabel: 'Signez avec votre nom',
-    signPlaceholder: 'Votre nom',
     caseStudy: "Lire l'étude de cas",
     screenshot: (title: string) => `Page d'accueil de ${title}`,
     contactTitle: 'Écrivez-moi',
@@ -26,8 +23,6 @@ const COPY = {
     lead: 'Full-stack developer in Benin. I design and secure web applications.',
     projects: { href: '/en/projects', label: 'See my projects' },
     background: { href: '/en/about', label: 'My background' },
-    signLabel: 'Sign with your name',
-    signPlaceholder: 'Your name',
     caseStudy: 'Read the case study',
     screenshot: (title: string) => `${title} home page`,
     contactTitle: 'Write to me',
@@ -36,20 +31,6 @@ const COPY = {
     technum: 'A business project? See TECHNUM',
   },
 } as const;
-
-function describe(project: Project, locale: Locale) {
-  const short = homeProjects[project.slug];
-  return {
-    lead: short?.lead[locale] ?? project.tagline[locale],
-    role: short?.role[locale] ?? project.role,
-    stack: short?.stack ?? project.stack.join(', '),
-    image: short?.image ?? {
-      src: getScreenshotUrl(project.screenshots[0]),
-      width: 1280,
-      height: 800,
-    },
-  };
-}
 
 export function HomePage({
   locale,
@@ -64,9 +45,9 @@ export function HomePage({
   const copy = COPY[locale];
 
   return (
-    <SealScene locale={locale} projects={featuredProjects.map((project) => project.title[locale])}>
+    <StackScene locale={locale} projects={featuredProjects.map((project) => project.title[locale])}>
       <section className="scene__panel scene__panel--hero" aria-labelledby="hero-title">
-        <h1 id="hero-title" data-seal>
+        <h1 id="hero-title">
           <span>Elisée</span> <span>Magloire</span> <span>ATONDE</span>
         </h1>
         <div className="intro">
@@ -80,24 +61,12 @@ export function HomePage({
             </Link>
           </div>
         </div>
-        <div className="sign">
-          <label htmlFor="signature">{copy.signLabel}</label>
-          <input
-            id="signature"
-            className="sign__field"
-            type="text"
-            maxLength={40}
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={copy.signPlaceholder}
-          />
-          <p className="sign__status" role="status" />
-        </div>
+        <div className="pile" aria-hidden="true" />
       </section>
 
       {featuredProjects.map((project) => {
         const title = project.title[locale];
-        const { lead, role, stack, image } = describe(project, locale);
+        const { lead, role, stack, image } = describeProject(project, locale);
         const href =
           locale === 'fr' ? `/projets/${project.slug}` : `/en/projects/${project.slug}`;
 
@@ -116,7 +85,7 @@ export function HomePage({
                 {copy.caseStudy} <span className="visually-hidden">{title}</span>
               </Link>
             </div>
-            <div className="shot" data-seal>
+            <div className="shot">
               <Image
                 src={image.src}
                 alt={copy.screenshot(title)}
@@ -130,7 +99,7 @@ export function HomePage({
       })}
 
       <section className="scene__panel scene__panel--contact" aria-labelledby="contact-title">
-        <div className="copy" data-seal>
+        <div className="copy">
           <h2 id="contact-title">{copy.contactTitle}</h2>
           <p className="lead">{copy.contactLead}</p>
           <p>
@@ -149,6 +118,6 @@ export function HomePage({
           </div>
         </div>
       </section>
-    </SealScene>
+    </StackScene>
   );
 }

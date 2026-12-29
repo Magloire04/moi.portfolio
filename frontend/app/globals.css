@@ -2,25 +2,3 @@
 @import "./styles/tokens.css";
 @import "./styles/base.css" layer(base);
 @import "./styles/site.css";
-
-/*
- * Alias de l'ancienne feuille de style, gardés tant que les pages qui ne sont pas
- * encore refaites utilisent leurs classes utilitaires. À retirer en fin de refonte.
- */
-@theme inline {
-  --color-background: #f7f8fc;
-  --color-foreground: #373536;
-  --color-slate: #5d5b5c;
-  --color-blue: #405fe0;
-  --color-blue-soft: #e9edff;
-  --color-blue-dark: #2846b9;
-  --color-blue-dark-soft: #e9edff;
-  --color-mist: #e5e7ed;
-  --color-charcoal: #373536;
-  --color-ice: #e9edff;
-  --color-off-white: #f7f8fc;
-  --color-white: #ffffff;
-  --color-border-gray: #e5e7ed;
-  --font-sans: var(--font-montserrat), "Segoe UI", system-ui, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
-}

@@ -5,7 +5,7 @@ import { STATIC_PAGE_PATH_PAIRS, toLanguageAlternates } from '@/lib/routes';
 export const metadata: Metadata = {
   title: 'Contact',
   description:
-    'Get in touch with TECHNUM about a web application, APDP compliance, or digital-certification project.',
+    'Write to Elisée Magloire ATONDE, full-stack developer in Benin: a question, a job, a collaboration.',
   alternates: toLanguageAlternates(STATIC_PAGE_PATH_PAIRS.contact),
 };
 

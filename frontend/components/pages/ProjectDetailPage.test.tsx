@@ -73,4 +73,21 @@ describe('ProjectDetailPage', () => {
     expect(screen.queryByRole('link', { name: /code source/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/github\.com/i)).not.toBeInTheDocument();
   });
+
+  it('hides the live link when it points back to the case study itself', () => {
+    const selfLinked = { ...namedClientProject, liveUrl: 'https://moi.bytechnum.com/projets/oeil-360-finance/' };
+    render(<ProjectDetailPage locale="fr" project={selfLinked} />);
+
+    expect(screen.queryByRole('link', { name: /démo en ligne/i })).not.toBeInTheDocument();
+  });
+
+  it('leads to the next project when there is one', () => {
+    const next = { ...namedClientProject, id: '2', slug: 'dis-oui', title: { fr: 'Dis oui', en: 'Dis oui' } };
+    render(<ProjectDetailPage locale="en" project={namedClientProject} next={next} />);
+
+    expect(screen.getByRole('link', { name: 'Next project Dis oui' })).toHaveAttribute(
+      'href',
+      '/en/projects/dis-oui',
+    );
+  });
 });

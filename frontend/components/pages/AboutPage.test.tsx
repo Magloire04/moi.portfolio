@@ -7,14 +7,14 @@ describe('AboutPage', () => {
     render(<AboutPage locale="fr" />);
 
     expect(screen.getByText(/basé au Bénin, et je conçois des applications/i)).toBeInTheDocument();
-    expect(screen.getByText('Workflow par pull request, même en solo')).toBeInTheDocument();
+    expect(screen.getByText('Une pull request par changement, même en solo')).toBeInTheDocument();
   });
 
   it('renders the English bio and method points', () => {
     render(<AboutPage locale="en" />);
 
     expect(screen.getByText(/based in Benin, building applications/i)).toBeInTheDocument();
-    expect(screen.getByText('Pull-request workflow, even solo')).toBeInTheDocument();
+    expect(screen.getByText('A pull request for every change, even solo')).toBeInTheDocument();
   });
 
   it('renders the profile name as a heading', () => {
@@ -23,21 +23,13 @@ describe('AboutPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: /Elisée Magloire Atonde/i })).toBeInTheDocument();
   });
 
-  it('renders a decorative avatar image next to the name', () => {
+  it('keeps a visible place for the photo, the timeline and the resume until they are provided', () => {
     const { container } = render(<AboutPage locale="fr" />);
 
-    const avatar = container.querySelector('img');
-    expect(avatar).not.toBeNull();
-    expect(avatar).toHaveAttribute('alt', '');
-  });
-
-  it('renders a badge linking to bytechnum.com in a new tab', () => {
-    render(<AboutPage locale="fr" />);
-
-    const link = screen.getByRole('link', { name: 'bytechnum.com ↗' });
-    expect(link).toHaveAttribute('href', 'https://bytechnum.com');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    expect(screen.getByText('Photo à venir')).toBeInTheDocument();
+    expect(screen.getByText('CV en PDF : à venir')).toBeInTheDocument();
+    expect(screen.getByText('Les étapes de mon parcours arrivent ici.')).toBeInTheDocument();
+    expect(container.querySelector('img, a[download]')).toBeNull();
   });
 
   it('renders a mailto badge with the contact email', () => {
@@ -71,18 +63,18 @@ describe('AboutPage', () => {
   it('shows the project count stat when projectCount is provided', () => {
     render(<AboutPage locale="fr" projectCount={7} />);
 
-    expect(screen.getByText('7 produits en production')).toBeInTheDocument();
+    expect(screen.getByText('7 projets en ligne')).toBeInTheDocument();
   });
 
   it('shows the English project count stat for locale en', () => {
     render(<AboutPage locale="en" projectCount={7} />);
 
-    expect(screen.getByText('7 products in production')).toBeInTheDocument();
+    expect(screen.getByText('7 projects online')).toBeInTheDocument();
   });
 
   it('does not crash and shows no stat when projectCount is omitted', () => {
     render(<AboutPage locale="fr" />);
 
-    expect(screen.queryByText(/produits en production/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/projets en ligne/i)).not.toBeInTheDocument();
   });
 });

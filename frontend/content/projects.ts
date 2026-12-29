@@ -1,14 +1,20 @@
 import type { LocalizedText } from '@/lib/types';
 
 /**
- * Version courte des projets pour l'accueil. Les faits viennent des fiches de l'API
+ * Version courte des projets, pour l'accueil et la page Projets. Les faits viennent des fiches de l'API
  * (rôle, technologies) ; la capture est celle du site en ligne, recadrée et allégée.
  */
-export interface HomeProject {
+export interface ProjectImage {
+  src: string;
+  width: number;
+  height: number;
+}
+
+export interface ProjectText {
   lead: LocalizedText;
   role: LocalizedText;
   stack: string;
-  image: { src: string; width: number; height: number };
+  image: ProjectImage;
 }
 
 const SOLO: LocalizedText = {
@@ -16,7 +22,7 @@ const SOLO: LocalizedText = {
   en: 'Solo design and development',
 };
 
-export const homeProjects: Record<string, HomeProject> = {
+export const projectBriefs: Record<string, ProjectText> = {
   'oeil-360-finance': {
     lead: {
       fr: 'Les revenus, les dépenses et les comptes en franc CFA, réunis dans une seule application.',
@@ -24,7 +30,7 @@ export const homeProjects: Record<string, HomeProject> = {
     },
     role: SOLO,
     stack: 'Laravel 13, PHP 8.4, Auth0, MySQL',
-    image: { src: '/projets/oeil-360-finance.webp', width: 1035, height: 550 },
+    image: { src: '/projets/oeil-360-finance.webp', width: 1264, height: 750 },
   },
   'dis-oui': {
     lead: {
@@ -33,7 +39,7 @@ export const homeProjects: Record<string, HomeProject> = {
     },
     role: SOLO,
     stack: 'React 19, TypeScript, tRPC, Express, MySQL',
-    image: { src: '/projets/dis-oui.webp', width: 1280, height: 840 },
+    image: { src: '/projets/dis-oui.webp', width: 1264, height: 750 },
   },
   'apres-bac': {
     lead: {
@@ -42,7 +48,7 @@ export const homeProjects: Record<string, HomeProject> = {
     },
     role: SOLO,
     stack: 'Spring Boot, Java 21, React 19, Docker',
-    image: { src: '/projets/apres-bac.webp', width: 1280, height: 800 },
+    image: { src: '/projets/apres-bac.webp', width: 1264, height: 750 },
   },
   cypass: {
     lead: {
@@ -51,6 +57,6 @@ export const homeProjects: Record<string, HomeProject> = {
     },
     role: { fr: 'Responsable technique, équipe de 5', en: 'Technical lead, team of 5' },
     stack: 'Nuxt.js, Vue.js',
-    image: { src: '/projets/cypass.webp', width: 1280, height: 800 },
+    image: { src: '/projets/cypass.webp', width: 1264, height: 750 },
   },
 };

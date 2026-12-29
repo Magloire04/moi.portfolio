@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-/** Remplit les boutons depuis l'endroit où entre le pointeur, en cercle, comme le sceau. */
+/** Remplit les boutons depuis l'endroit où entre le pointeur. */
 export function ButtonFill() {
   useEffect(() => {
     const place = (event: PointerEvent) => {

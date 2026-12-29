@@ -1,99 +1,151 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { getScreenshotUrl } from '@/lib/api';
-import { getProjectAccent, getProjectKicker } from '@/lib/accent';
-import { getDictionary } from '@/content/i18n';
 import { TestimonialQuote } from '@/components/TestimonialQuote';
+import { getScreenshotUrl } from '@/lib/api';
+import { describeProject, splitBody } from '@/lib/projects';
 import type { Locale, Project } from '@/lib/types';
 
-const CLIENT_LABEL = { fr: 'Client', en: 'Client' };
-const ROLE_LABEL = { fr: 'Rôle', en: 'Role' };
-const BACK_LABEL = { fr: '← Tous les projets', en: '← All projects' };
+const COPY = {
+  fr: {
+    all: { href: '/projets', label: 'Tous les projets' },
+    client: 'Client',
+    role: 'Mon rôle',
+    stack: 'Technologies',
+    live: 'Démo en ligne',
+    next: 'Projet suivant',
+    screenshot: (title: string) => `Page d'accueil de ${title}`,
+    path: (slug: string) => `/projets/${slug}`,
+  },
+  en: {
+    all: { href: '/en/projects', label: 'All projects' },
+    client: 'Client',
+    role: 'My role',
+    stack: 'Technologies',
+    live: 'Live demo',
+    next: 'Next project',
+    screenshot: (title: string) => `${title} home page`,
+    path: (slug: string) => `/en/projects/${slug}`,
+  },
+} as const;
 
-export function ProjectDetailPage({ locale, project }: { locale: Locale; project: Project }) {
-  const dictionary = getDictionary(locale);
-  const accent = getProjectAccent(project);
-  const accentText = accent === 'blue' ? 'text-blue' : 'text-blue-dark';
-  const accentBg = accent === 'blue' ? 'bg-blue' : 'bg-blue-dark';
-  const projectsHref = locale === 'fr' ? '/projets' : '/en/projects';
+export function ProjectDetailPage({
+  locale,
+  project,
+  next,
+}: {
+  locale: Locale;
+  project: Project;
+  next?: Project;
+}) {
+  const copy = COPY[locale];
+  const title = project.title[locale];
+  const { lead, role, image } = describeProject(project, locale);
+  const otherScreenshots = project.screenshots.slice(1);
+  // Une fiche peut se citer elle-même comme adresse en ligne : le lien n'aurait alors aucun effet.
+  const liveUrl = project.liveUrl?.includes(`/projets/${project.slug}`) ? null : project.liveUrl;
 
   return (
-    <article className="mx-auto max-w-3xl px-6 py-16 sm:py-24">
-      <Link href={projectsHref} className="font-mono text-xs text-slate hover:text-ink">
-        {BACK_LABEL[locale]}
-      </Link>
+    <>
+      <article className="page">
+        <Link href={copy.all.href} className="text-link">
+          {copy.all.label}
+        </Link>
 
-      <header className="mt-6">
-        <p className={`font-mono text-xs uppercase tracking-wide ${accentText}`}>
-          {getProjectKicker(project, locale)}
-        </p>
-        <h1 className="mt-3 font-display text-3xl font-semibold sm:text-4xl">{project.title[locale]}</h1>
-        <p className="mt-3 text-lg text-slate">{project.tagline[locale]}</p>
-
-        <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 font-mono text-xs text-slate">
-          {project.clientName && (
-            <div>
-              <dt className="uppercase tracking-wide">{CLIENT_LABEL[locale]}</dt>
-              <dd className="mt-1 text-ink">{project.clientName}</dd>
-            </div>
-          )}
-          {project.role && (
-            <div>
-              <dt className="uppercase tracking-wide">{ROLE_LABEL[locale]}</dt>
-              <dd className="mt-1 text-ink">{project.role}</dd>
-            </div>
-          )}
-        </dl>
-
-        <ul className="mt-5 flex flex-wrap gap-2">
-          {project.stack.map((technology) => (
-            <li key={technology} className="rounded-full border border-mist px-2.5 py-0.5 font-mono text-xs">
-              {technology}
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-6 flex flex-wrap gap-4">
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`rounded-full px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 ${accentBg}`}
-            >
-              {dictionary.cta.liveDemo} ↗
-            </a>
-          )}
-        </div>
-      </header>
-
-      {project.screenshots.length > 0 && (
-        <div className="mt-12 space-y-8">
-          {project.screenshots.map((screenshot) => (
+        <header className="case__head">
+          <div className="case__title">
+            <h1>{title}</h1>
+            <p className="lead">{lead}</p>
+            {liveUrl && (
+              <a className="btn btn--primary" href={liveUrl} target="_blank" rel="noopener noreferrer">
+                {copy.live}
+              </a>
+            )}
+          </div>
+          <div className="shot">
             <Image
-              key={screenshot}
-              src={getScreenshotUrl(screenshot)}
-              alt={project.title[locale]}
-              width={1200}
-              height={675}
-              className="w-full rounded-lg border border-mist"
+              src={image.src}
+              alt={copy.screenshot(title)}
+              width={image.width}
+              height={image.height}
+              priority
               unoptimized
             />
+          </div>
+        </header>
+
+        <dl className="case__facts">
+          {project.clientName && (
+            <div>
+              <dt>{copy.client}</dt>
+              <dd>{project.clientName}</dd>
+            </div>
+          )}
+          {role && (
+            <div>
+              <dt>{copy.role}</dt>
+              <dd>{role}</dd>
+            </div>
+          )}
+          <div>
+            <dt>{copy.stack}</dt>
+            <dd>
+              <ul>
+                {project.stack.map((technology) => (
+                  <li key={technology}>{technology}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+
+        <div className="chapters">
+          {splitBody(project.body[locale]).map((section) => (
+            <section key={section.text} className="chapter">
+              {section.title && <h2>{section.title}</h2>}
+              <p>{section.text}</p>
+            </section>
           ))}
         </div>
-      )}
 
-      <div className="prose prose-slate mt-12 max-w-none whitespace-pre-line text-[1.05rem] leading-7 text-ink">
-        {project.body[locale]}
-      </div>
+        {otherScreenshots.map((screenshot) => (
+          <Image
+            key={screenshot}
+            src={getScreenshotUrl(screenshot)}
+            alt={title}
+            width={1200}
+            height={675}
+            unoptimized
+          />
+        ))}
 
-      {project.testimonials.length > 0 && (
-        <div className="mt-12 space-y-6 border-t border-mist pt-8">
-          {project.testimonials.map((testimonial) => (
-            <TestimonialQuote key={testimonial.id} testimonial={testimonial} locale={locale} accent={accent} />
-          ))}
-        </div>
-      )}
-    </article>
+        {project.testimonials.length > 0 && (
+          <div className="quotes">
+            {project.testimonials.map((testimonial) => (
+              <TestimonialQuote key={testimonial.id} testimonial={testimonial} locale={locale} />
+            ))}
+          </div>
+        )}
+      </article>
+
+      {next && <NextProject locale={locale} project={next} />}
+    </>
+  );
+}
+
+function NextProject({ locale, project }: { locale: Locale; project: Project }) {
+  const copy = COPY[locale];
+  const { image } = describeProject(project, locale);
+
+  return (
+    <Link className="next" href={copy.path(project.slug)}>
+      <span className="wrap next__inner">
+        <span className="next__text">
+          <span>{copy.next}</span> <span className="next__title">{project.title[locale]}</span>
+        </span>
+        <span className="shot" aria-hidden="true">
+          <Image src={image.src} alt="" width={image.width} height={image.height} unoptimized />
+        </span>
+      </span>
+    </Link>
   );
 }
