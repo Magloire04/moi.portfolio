@@ -29,7 +29,18 @@ export default async function ProjetDetailRoute({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await getProject(slug);
+  const [project, { data: projects }] = await Promise.all([
+    getProject(slug),
+    getProjects({ limit: 100 }),
+  ]);
+  const position = projects.findIndex((other) => other.slug === slug);
+  const next = projects[(position + 1) % projects.length];
 
-  return <ProjectDetailPage locale="fr" project={project} />;
+  return (
+    <ProjectDetailPage
+      locale="fr"
+      project={project}
+      next={next.slug === slug ? undefined : next}
+    />
+  );
 }

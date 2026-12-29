@@ -1,138 +1,94 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ButtonFill } from './ButtonFill';
+import { NavMarker } from './NavMarker';
 import { getAlternateHref } from '@/lib/routes';
-import { getDictionary } from '@/content/i18n';
 import type { Locale } from '@/lib/types';
 
-const FR_HREFS = {
-  home: '/',
-  services: '/services',
-  projects: '/projets',
-  about: '/a-propos',
-  contact: '/contact',
-};
+const OWNER_NAME = 'Elisée Magloire ATONDE';
 
-const EN_HREFS = {
-  home: '/en',
-  services: '/en/services',
-  projects: '/en/projects',
-  about: '/en/about',
-  contact: '/en/contact',
-};
+const LINKS = {
+  fr: [
+    { href: '/projets', label: 'Projets' },
+    { href: '/a-propos', label: 'Parcours' },
+    { href: '/contact', label: 'Contact' },
+  ],
+  en: [
+    { href: '/en/projects', label: 'Projects' },
+    { href: '/en/about', label: 'Background' },
+    { href: '/en/contact', label: 'Contact' },
+  ],
+} as const;
 
-const MENU_LABEL = { fr: 'Menu', en: 'Menu' };
-const CLOSE_LABEL = { fr: 'Fermer', en: 'Close' };
+const COPY = {
+  fr: { home: '/', nav: 'Navigation principale', menu: 'Menu', close: 'Fermer', switchShort: 'EN', switchLong: 'English', switchLang: 'en' },
+  en: { home: '/en', nav: 'Main navigation', menu: 'Menu', close: 'Close', switchShort: 'FR', switchLong: 'Français', switchLang: 'fr' },
+} as const;
 
 export function Header({ locale }: { locale: Locale }) {
   const pathname = usePathname();
-  const dictionary = getDictionary(locale);
-  const hrefs = locale === 'fr' ? FR_HREFS : EN_HREFS;
   const alternateHref = getAlternateHref(pathname, locale);
+  const copy = COPY[locale];
+  const links = LINKS[locale];
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const navLinkClassName = 'block py-2 transition-colors hover:text-ink';
+  const isCurrent = (href: string) => pathname === href || pathname === `${href}/`;
 
   return (
-    <header className="sticky top-0 z-10 border-b border-mist bg-paper/80 backdrop-blur-md">
-      <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <Link href={hrefs.home} className="shrink-0">
-          <Image
-            src="/logo.png"
-            alt="TECHNUM"
-            width={451}
-            height={120}
-            priority
-            className="block h-9 w-auto [@media(prefers-color-scheme:dark)]:hidden"
-          />
-          <Image
-            src="/logo-dark.png"
-            alt="TECHNUM"
-            width={451}
-            height={120}
-            priority
-            className="hidden h-9 w-auto [@media(prefers-color-scheme:dark)]:block"
-          />
+    <header className="masthead">
+      <div className="wrap masthead__inner">
+        <Link href={copy.home} className="masthead__name">
+          {OWNER_NAME}
         </Link>
 
-        <ul className="hidden items-center gap-6 font-mono text-xs uppercase tracking-wide text-slate sm:flex">
-          <li>
-            <Link href={hrefs.services} className={navLinkClassName}>
-              {dictionary.nav.services}
-            </Link>
-          </li>
-          <li>
-            <Link href={hrefs.projects} className={navLinkClassName}>
-              {dictionary.nav.projects}
-            </Link>
-          </li>
-          <li>
-            <Link href={hrefs.about} className={navLinkClassName}>
-              {dictionary.nav.about}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href={hrefs.contact}
-              className="rounded-full border border-mist px-3 py-1 text-ink transition-colors hover:border-blue hover:text-blue"
-            >
-              {dictionary.nav.contact}
-            </Link>
-          </li>
-          <li aria-hidden="true" className="h-4 w-px bg-mist" />
-          <li>
-            <Link href={alternateHref} className="text-ink transition-colors hover:text-blue">
-              {locale === 'fr' ? 'EN' : 'FR'}
-            </Link>
-          </li>
-        </ul>
+        <nav aria-label={copy.nav}>
+          <ul className="masthead__links">
+            {links.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            <li className="masthead__lang">
+              <Link href={alternateHref} hrefLang={copy.switchLang} lang={copy.switchLang}>
+                {copy.switchShort}
+              </Link>
+            </li>
+          </ul>
+        </nav>
 
         <button
           type="button"
+          className="masthead__toggle"
           onClick={() => setMenuOpen((open) => !open)}
           aria-expanded={menuOpen}
-          aria-controls="mobile-nav"
-          className="font-mono text-xs uppercase tracking-wide text-ink sm:hidden"
+          aria-controls="menu-mobile"
         >
-          {menuOpen ? CLOSE_LABEL[locale] : MENU_LABEL[locale]}
+          {menuOpen ? copy.close : copy.menu}
         </button>
-      </nav>
+      </div>
 
       {menuOpen && (
-        <ul
-          id="mobile-nav"
-          className="flex flex-col gap-1 border-t border-mist px-6 py-4 font-mono text-sm uppercase tracking-wide text-slate sm:hidden"
-        >
+        <ul id="menu-mobile" className="masthead__menu">
+          {links.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} onClick={() => setMenuOpen(false)}>
+                {link.label}
+              </Link>
+            </li>
+          ))}
           <li>
-            <Link href={hrefs.services} className={navLinkClassName} onClick={() => setMenuOpen(false)}>
-              {dictionary.nav.services}
-            </Link>
-          </li>
-          <li>
-            <Link href={hrefs.projects} className={navLinkClassName} onClick={() => setMenuOpen(false)}>
-              {dictionary.nav.projects}
-            </Link>
-          </li>
-          <li>
-            <Link href={hrefs.about} className={navLinkClassName} onClick={() => setMenuOpen(false)}>
-              {dictionary.nav.about}
-            </Link>
-          </li>
-          <li>
-            <Link href={hrefs.contact} className={navLinkClassName} onClick={() => setMenuOpen(false)}>
-              {dictionary.nav.contact}
-            </Link>
-          </li>
-          <li>
-            <Link href={alternateHref} className={navLinkClassName}>
-              {locale === 'fr' ? 'English' : 'Français'}
+            <Link href={alternateHref} hrefLang={copy.switchLang} lang={copy.switchLang}>
+              {copy.switchLong}
             </Link>
           </li>
         </ul>
       )}
+      <NavMarker pathname={pathname} />
+      <ButtonFill />
     </header>
   );
 }

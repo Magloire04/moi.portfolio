@@ -18,6 +18,7 @@ export const STATIC_PAGE_PATH_PAIRS = {
   projects: { fr: '/projets/', en: '/en/projects/' },
   about: { fr: '/a-propos/', en: '/en/about/' },
   contact: { fr: '/contact/', en: '/en/contact/' },
+  legalNotice: { fr: '/mentions-legales/', en: '/en/legal-notice/' },
   privacyPolicy: { fr: '/politique-de-confidentialite/', en: '/en/privacy-policy/' },
   termsOfUse: { fr: '/conditions-generales-utilisation/', en: '/en/terms-of-use/' },
 } as const satisfies Record<string, { fr: string; en: string }>;
@@ -48,6 +49,7 @@ const FR_TO_EN_SEGMENT: Record<string, string> = {
   projets: 'projects',
   'a-propos': 'about',
   contact: 'contact',
+  'mentions-legales': 'legal-notice',
   'politique-de-confidentialite': 'privacy-policy',
   'conditions-generales-utilisation': 'terms-of-use',
 };
@@ -57,6 +59,7 @@ const EN_TO_FR_SEGMENT: Record<string, string> = {
   projects: 'projets',
   about: 'a-propos',
   contact: 'contact',
+  'legal-notice': 'mentions-legales',
   'privacy-policy': 'politique-de-confidentialite',
   'terms-of-use': 'conditions-generales-utilisation',
 };

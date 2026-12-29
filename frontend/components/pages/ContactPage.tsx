@@ -2,31 +2,45 @@ import Link from 'next/link';
 import { ContactForm } from '@/components/ContactForm';
 import type { Locale } from '@/lib/types';
 
-const HEADING = { fr: 'Contact', en: 'Contact' };
-const INTRO = {
-  fr: 'Une question, un mandat à discuter : écrivez-moi directement.',
-  en: 'A question, an engagement to discuss: write to me directly.',
-};
-const PRIVACY_NOTICE = {
-  fr: 'En envoyant ce message, vous acceptez notre',
-  en: 'By sending this message, you agree to our',
-};
-const PRIVACY_LINK_LABEL = { fr: 'politique de confidentialité', en: 'privacy policy' };
-const PRIVACY_HREF = { fr: '/politique-de-confidentialite', en: '/en/privacy-policy' };
+const CONTACT_EMAIL = 'elisee.atonde@bytechnum.com';
+const TECHNUM_CONTACT = 'https://bytechnum.com/contact';
+
+const COPY = {
+  fr: {
+    title: 'Écrivez-moi',
+    intro: 'Une question sur un projet, un poste, une collaboration : votre message m’arrive directement.',
+    technum: 'Un projet d’entreprise ? Voir TECHNUM',
+    privacy: { before: 'Vos données servent à vous répondre.', href: '/politique-de-confidentialite', label: 'Politique de confidentialité' },
+  },
+  en: {
+    title: 'Write to me',
+    intro: 'A question about a project, a job, a collaboration: your message comes straight to me.',
+    technum: 'A company project? See TECHNUM',
+    privacy: { before: 'Your details are only used to reply.', href: '/en/privacy-policy', label: 'Privacy policy' },
+  },
+} as const;
 
 export function ContactPage({ locale }: { locale: Locale }) {
+  const copy = COPY[locale];
+
   return (
-    <div className="mx-auto max-w-xl px-6 py-16 sm:py-24">
-      <h1 className="font-display text-3xl font-semibold sm:text-4xl">{HEADING[locale]}</h1>
-      <p className="mt-3 text-lg text-slate">{INTRO[locale]}</p>
-      <div className="mt-10">
+    <div className="page contact">
+      <div className="page__intro">
+        <h1>{copy.title}</h1>
+        <p className="lead">{copy.intro}</p>
+        <div className="contact__direct">
+          <a className="text-link" href={`mailto:${CONTACT_EMAIL}`}>
+            {CONTACT_EMAIL}
+          </a>
+          <a className="text-link" href={TECHNUM_CONTACT}>
+            {copy.technum}
+          </a>
+        </div>
+      </div>
+      <div className="form">
         <ContactForm locale={locale} />
-        <p className="mt-4 text-xs text-slate">
-          {PRIVACY_NOTICE[locale]}{' '}
-          <Link href={PRIVACY_HREF[locale]} className="underline hover:text-blue">
-            {PRIVACY_LINK_LABEL[locale]}
-          </Link>
-          .
+        <p className="form__note">
+          {copy.privacy.before} <Link href={copy.privacy.href}>{copy.privacy.label}</Link>
         </p>
       </div>
     </div>

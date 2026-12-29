@@ -5,7 +5,8 @@ import { STATIC_PAGE_PATH_PAIRS, toLanguageAlternates } from '@/lib/routes';
 export const metadata: Metadata = {
   title: 'Services',
   description:
-    'Applications web sur-mesure, PWA, conformité APDP, certification numérique et back-office : les services proposés sous la marque TECHNUM.',
+    'Les services de développement sont présentés sur bytechnum.com, le site de TECHNUM.',
+  robots: { index: false },
   alternates: toLanguageAlternates(STATIC_PAGE_PATH_PAIRS.services),
 };
 

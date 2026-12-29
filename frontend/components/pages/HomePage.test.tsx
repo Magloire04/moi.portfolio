@@ -28,7 +28,7 @@ describe('HomePage', () => {
     render(<HomePage locale="fr" featuredProjects={[featuredProject]} settings={settings} />);
 
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
-    expect(screen.getByText('Oeil 360° Finance')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Oeil 360° Finance' })).toBeInTheDocument();
   });
 
   it('shows the available-for-work message when settings.availableForWork is true', () => {
@@ -52,6 +52,28 @@ describe('HomePage', () => {
   it('renders in English when locale is en', () => {
     render(<HomePage locale="en" featuredProjects={[featuredProject]} settings={settings} />);
 
-    expect(screen.getByText('Personal finance management')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Write to me' })).toBeInTheDocument();
+    expect(screen.getByText('Solo design and development')).toBeInTheDocument();
+  });
+
+  it('falls back to the project record when it has no short version', () => {
+    const other = { ...featuredProject, slug: 'autre-projet', role: 'Développement' };
+    render(<HomePage locale="fr" featuredProjects={[other]} settings={settings} />);
+
+    expect(screen.getByText('Gestion de finances personnelles')).toBeInTheDocument();
+    expect(screen.getByText('Développement')).toBeInTheDocument();
+  });
+
+  it('links each project to its case study and sends business requests to TECHNUM', () => {
+    render(<HomePage locale="fr" featuredProjects={[featuredProject]} settings={settings} />);
+
+    expect(screen.getByRole('link', { name: /étude de cas Oeil 360° Finance/i })).toHaveAttribute(
+      'href',
+      '/projets/oeil-360-finance',
+    );
+    expect(screen.getByRole('link', { name: /voir technum/i })).toHaveAttribute(
+      'href',
+      'https://bytechnum.com',
+    );
   });
 });

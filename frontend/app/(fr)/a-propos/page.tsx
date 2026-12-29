@@ -4,7 +4,7 @@ import { STATIC_PAGE_PATH_PAIRS, toLanguageAlternates } from '@/lib/routes';
 import { getProjects, getSettings } from '@/lib/api';
 
 export const metadata: Metadata = {
-  title: 'À propos',
+  title: 'Parcours',
   description:
     'Développeur full-stack basé au Bénin, méthodologie par pull request, conformité APDP et cryptographie appliquée.',
   alternates: toLanguageAlternates(STATIC_PAGE_PATH_PAIRS.about),

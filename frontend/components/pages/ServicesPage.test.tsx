@@ -3,17 +3,15 @@ import { render, screen } from '@testing-library/react';
 import { ServicesPage } from './ServicesPage';
 
 describe('ServicesPage', () => {
-  it('renders every service title and description in French', () => {
-    render(<ServicesPage locale="fr" />);
+  it.each([
+    ['fr', /voir les services de technum/i],
+    ['en', /see technum services/i],
+  ] as const)('sends visitors to the TECHNUM services (%s)', (locale, name) => {
+    render(<ServicesPage locale={locale} />);
 
-    expect(screen.getByText('Applications web sur-mesure')).toBeInTheDocument();
-    expect(screen.getByText('Conformité données personnelles (APDP)')).toBeInTheDocument();
-  });
-
-  it('renders every service title and description in English', () => {
-    render(<ServicesPage locale="en" />);
-
-    expect(screen.getByText('Custom web applications')).toBeInTheDocument();
-    expect(screen.getByText('Data-protection compliance (APDP)')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name })).toHaveAttribute(
+      'href',
+      'https://bytechnum.com/services',
+    );
   });
 });

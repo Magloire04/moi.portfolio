@@ -7,41 +7,41 @@ export interface MethodPoint {
 }
 
 export const bio: LocalizedText = {
-  fr: "Je suis développeur full-stack, basé au Bénin, et je conçois des applications pour des clients institutionnels et privés en Afrique de l'Ouest sous la marque TECHNUM. Mon terrain de jeu principal est Laravel/PHP, avec une bascule récente vers React et TypeScript pour les produits les plus récents : Dis oui, TraçaCajou, Après mon bac. Je m'intéresse particulièrement aux projets qui touchent à l'infrastructure : identité numérique décentralisée, certification cryptographique, paiements de masse.",
-  en: "I'm a full-stack developer based in Benin, building applications for institutional and private clients across West Africa under the TECHNUM brand. My core stack is Laravel/PHP, with a recent shift to React and TypeScript for the newest products: Dis oui, TraçaCajou, Après mon bac. I'm especially drawn to infrastructure-adjacent work: decentralized digital identity, cryptographic certification, mass payments.",
+  fr: "Je suis développeur full-stack, basé au Bénin, et je conçois des applications pour des clients institutionnels et privés en Afrique de l'Ouest sous la marque TECHNUM. Je travaille surtout avec Laravel et PHP, et avec React et TypeScript pour les produits récents : Dis oui, TraçaCajou, Après mon bac. L'identité numérique, la certification cryptographique et les paiements de masse m'intéressent particulièrement.",
+  en: "I'm a full-stack developer based in Benin, building applications for institutional and private clients across West Africa under the TECHNUM brand. I mostly work with Laravel and PHP, and with React and TypeScript on recent products: Dis oui, TraçaCajou, Après mon bac. Digital identity, cryptographic certification and mass payments are what interest me most.",
 };
 
 export const methodPoints: MethodPoint[] = [
   {
     id: 'pr-workflow',
-    title: { fr: 'Workflow par pull request, même en solo', en: 'Pull-request workflow, even solo' },
+    title: { fr: 'Une pull request par changement, même en solo', en: 'A pull request for every change, even solo' },
     body: {
-      fr: 'Chaque changement passe par une issue, une branche, une PR et une relecture, sur ce portfolio comme sur mes mandats clients. Ça laisse une trace de décision, en plus du code.',
-      en: 'Every change goes through an issue, a branch, a PR, and a review, on this portfolio the same as on client work. It leaves a decision trail alongside the code.',
+      fr: 'Chaque changement passe par une issue, une branche, une PR et une relecture, sur ce portfolio comme sur mes mandats clients. Chaque décision laisse ainsi une trace.',
+      en: 'Every change goes through an issue, a branch, a PR, and a review, on this portfolio the same as on client work. Every decision leaves a trail.',
     },
   },
   {
     id: 'apdp',
-    title: { fr: 'Conformité APDP citée explicitement', en: 'APDP compliance, explicitly cited' },
+    title: { fr: 'Les données personnelles dès la conception', en: 'Personal data, from the design stage' },
     body: {
-      fr: "La loi béninoise n°2017-20 sur la protection des données personnelles est nommée et appliquée dès la conception dans plusieurs projets en production.",
-      en: "Benin's data-protection law (n°2017-20, APDP) is named and applied from the design stage onward across several production projects.",
+      fr: "J'applique la loi béninoise n°2017-20 (APDP) avant d'écrire la première ligne : plusieurs projets en production la citent et la respectent.",
+      en: "I apply Benin's data-protection law (n°2017-20, APDP) before writing the first line: several production projects name it and comply with it.",
     },
   },
   {
     id: 'real-crypto',
-    title: { fr: 'Cryptographie réellement appliquée', en: 'Cryptography, genuinely applied' },
+    title: { fr: 'De la cryptographie en production', en: 'Cryptography in production' },
     body: {
-      fr: 'Signatures ECDSA P-384 réelles pour des certificats vérifiables publiquement, JWT signés pour un PoC d\'identité numérique, Argon2id pour les mots de passe : la sécurité vit dans le code.',
-      en: 'Real ECDSA P-384 signatures for publicly verifiable certificates, signed JWTs for a digital-identity PoC, Argon2id for passwords: security lives in the code.',
+      fr: 'Signatures ECDSA P-384 pour des certificats vérifiables publiquement, JWT signés pour un PoC d\'identité numérique, Argon2id pour les mots de passe.',
+      en: 'ECDSA P-384 signatures for publicly verifiable certificates, signed JWTs for a digital-identity PoC, Argon2id for passwords.',
     },
   },
   {
     id: 'tests-ci',
-    title: { fr: 'Tests et intégration continue', en: 'Tests and continuous integration' },
+    title: { fr: 'Des tests à chaque changement', en: 'Tests on every change' },
     body: {
-      fr: 'Suites de tests automatisées et scan de secrets sur chaque changement, y compris sur ce site, dont le code est public.',
-      en: 'Automated test suites and secret scanning on every change, including this site, whose code is public.',
+      fr: '222 tests automatisés couvrent Oeil 360° Finance et Dis oui. Chaque changement relance les tests et la recherche de secrets oubliés, y compris sur ce site, dont le code est public.',
+      en: '222 automated tests cover Oeil 360° Finance and Dis oui. Every change runs the tests and a scan for leaked secrets, including on this site, whose code is public.',
     },
   },
 ];
