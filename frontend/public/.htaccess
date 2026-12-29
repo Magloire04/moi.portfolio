@@ -10,9 +10,8 @@ Options -Indexes
 # - SAMEORIGIN : seules les pages du site peuvent l'afficher dans un cadre.
 # - Referrer-Policy : seul le domaine d'origine est transmis aux sites externes.
 #
-# Pas de Content-Security-Policy ici : l'export statique de Next.js injecte des
-# scripts en ligne, une politique stricte demande d'abord un essai en mode
-# rapport (Content-Security-Policy-Report-Only).
+# La Content-Security-Policy, en mode rapport, dépend du contenu de chaque page :
+# elle est ajoutée après le build par scripts/finalize-export.mjs.
 <IfModule mod_headers.c>
   Header always set Strict-Transport-Security "max-age=31536000"
   Header always set X-Content-Type-Options "nosniff"
