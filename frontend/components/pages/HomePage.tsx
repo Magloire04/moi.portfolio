@@ -1,36 +1,55 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { FeaturedProjectShowcase } from '@/components/FeaturedProjectShowcase';
-import { proofPoints } from '@/content/proof';
-import { methodPoints } from '@/content/about';
+import { SealScene } from '@/components/home/SealScene';
+import { homeProjects } from '@/content/home';
 import { getDictionary } from '@/content/i18n';
+import { getScreenshotUrl } from '@/lib/api';
 import type { Locale, Project, Settings } from '@/lib/types';
+
+const TECHNUM_URL = 'https://bytechnum.com';
 
 const COPY = {
   fr: {
-    heroKicker: 'TECHNUM · Développeur full-stack · Bénin',
-    heroHeadline: "Des solutions numériques conçues pour vos réalités, du premier échange au déploiement.",
-    heroBody:
-      "TECHNUM conçoit, sécurise et déploie des applications sur-mesure pour des clients institutionnels et privés en Afrique de l'Ouest, avec un accompagnement qui ne s'arrête pas à la livraison.",
-    featuredHeading: 'Projets phares',
-    methodHeading: 'La méthode derrière le code',
+    lead: 'Développeur full-stack au Bénin, je conçois et sécurise des applications web.',
+    projects: { href: '/projets', label: 'Voir mes projets' },
+    background: { href: '/a-propos', label: 'Mon parcours' },
+    signLabel: 'Signez avec votre nom',
+    signPlaceholder: 'Votre nom',
+    caseStudy: "Lire l'étude de cas",
+    screenshot: (title: string) => `Page d'accueil de ${title}`,
+    contactTitle: 'Écrivez-moi',
+    contactLead: 'Pour un poste, une mission ou une question technique.',
     contactHref: '/contact',
-    projectsHref: '/projets',
-    viewAllProjects: 'Voir tous les projets ↗',
-    productsInProduction: (n: number) => `${n} produits en production`,
+    technum: "Un projet d'entreprise\u00a0? Voir TECHNUM",
   },
   en: {
-    heroKicker: 'TECHNUM · Full-stack developer · Benin',
-    heroHeadline: 'Digital solutions built around your reality, from first conversation to deployment.',
-    heroBody:
-      "TECHNUM designs, secures, and deploys custom applications for institutional and private clients across West Africa, with support that doesn't stop at delivery.",
-    featuredHeading: 'Featured projects',
-    methodHeading: 'The method behind the code',
+    lead: 'Full-stack developer in Benin. I design and secure web applications.',
+    projects: { href: '/en/projects', label: 'See my projects' },
+    background: { href: '/en/about', label: 'My background' },
+    signLabel: 'Sign with your name',
+    signPlaceholder: 'Your name',
+    caseStudy: 'Read the case study',
+    screenshot: (title: string) => `${title} home page`,
+    contactTitle: 'Write to me',
+    contactLead: 'About a job, an assignment or a technical question.',
     contactHref: '/en/contact',
-    projectsHref: '/en/projects',
-    viewAllProjects: 'View all projects ↗',
-    productsInProduction: (n: number) => `${n} products in production`,
+    technum: 'A business project? See TECHNUM',
   },
 } as const;
+
+function describe(project: Project, locale: Locale) {
+  const short = homeProjects[project.slug];
+  return {
+    lead: short?.lead[locale] ?? project.tagline[locale],
+    role: short?.role[locale] ?? project.role,
+    stack: short?.stack ?? project.stack.join(', '),
+    image: short?.image ?? {
+      src: getScreenshotUrl(project.screenshots[0]),
+      width: 1280,
+      height: 800,
+    },
+  };
+}
 
 export function HomePage({
   locale,
@@ -43,78 +62,93 @@ export function HomePage({
 }) {
   const dictionary = getDictionary(locale);
   const copy = COPY[locale];
-  const projectHref = (project: Project) =>
-    locale === 'fr' ? `/projets/${project.slug}` : `/en/projects/${project.slug}`;
-
-  const ledger = [copy.productsInProduction(featuredProjects.length), ...proofPoints.map((p) => p[locale])];
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16 sm:py-24">
-      <section>
-        <p className="font-mono text-xs uppercase tracking-wide text-slate">{copy.heroKicker}</p>
-        <h1 className="mt-4 max-w-3xl text-balance font-display text-4xl font-semibold leading-[1.1] sm:text-5xl">
-          {copy.heroHeadline}
+    <SealScene locale={locale} projects={featuredProjects.map((project) => project.title[locale])}>
+      <section className="scene__panel scene__panel--hero" aria-labelledby="hero-title">
+        <h1 id="hero-title" data-seal>
+          <span>Elisée</span> <span>Magloire</span> <span>ATONDE</span>
         </h1>
-        <p className="mt-5 max-w-xl text-lg text-slate">{copy.heroBody}</p>
-        <div className="mt-8 flex flex-wrap items-center gap-6">
-          <Link
-            href={copy.contactHref}
-            className="rounded-full bg-blue px-5 py-2.5 font-medium text-paper transition-opacity hover:opacity-90"
+        <div className="intro">
+          <p className="lead">{copy.lead}</p>
+          <div className="actions">
+            <Link className="btn btn--primary" href={copy.projects.href}>
+              {copy.projects.label}
+            </Link>
+            <Link className="text-link" href={copy.background.href}>
+              {copy.background.label}
+            </Link>
+          </div>
+        </div>
+        <div className="sign">
+          <label htmlFor="signature">{copy.signLabel}</label>
+          <input
+            id="signature"
+            className="sign__field"
+            type="text"
+            maxLength={40}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={copy.signPlaceholder}
+          />
+          <p className="sign__status" role="status" />
+        </div>
+      </section>
+
+      {featuredProjects.map((project) => {
+        const title = project.title[locale];
+        const { lead, role, stack, image } = describe(project, locale);
+        const href =
+          locale === 'fr' ? `/projets/${project.slug}` : `/en/projects/${project.slug}`;
+
+        return (
+          <section
+            key={project.id}
+            className="scene__panel scene__panel--project"
+            aria-labelledby={`project-${project.slug}`}
           >
-            {dictionary.cta.contactMe}
-          </Link>
-          <p className="flex items-center gap-2 text-sm text-slate">
-            <span
-              aria-hidden="true"
-              className={`inline-block h-2 w-2 rounded-full ${settings.availableForWork ? 'bg-blue' : 'bg-slate'}`}
-            />
+            <div className="copy">
+              <h2 id={`project-${project.slug}`}>{title}</h2>
+              <p className="lead">{lead}</p>
+              {role && <p className="copy__role">{role}</p>}
+              <p className="copy__stack">{stack}</p>
+              <Link className="text-link" href={href}>
+                {copy.caseStudy} <span className="visually-hidden">{title}</span>
+              </Link>
+            </div>
+            <div className="shot" data-seal>
+              <Image
+                src={image.src}
+                alt={copy.screenshot(title)}
+                width={image.width}
+                height={image.height}
+                unoptimized
+              />
+            </div>
+          </section>
+        );
+      })}
+
+      <section className="scene__panel scene__panel--contact" aria-labelledby="contact-title">
+        <div className="copy" data-seal>
+          <h2 id="contact-title">{copy.contactTitle}</h2>
+          <p className="lead">{copy.contactLead}</p>
+          <p>
             {settings.availableForWork
               ? dictionary.footer.availableForWork
               : dictionary.footer.notAvailableForWork}
+            .
           </p>
+          <div className="actions">
+            <Link className="btn btn--light" href={copy.contactHref}>
+              {dictionary.cta.contactMe}
+            </Link>
+            <a className="text-link" href={TECHNUM_URL}>
+              {copy.technum}
+            </a>
+          </div>
         </div>
       </section>
-
-      <section className="mt-14 flex flex-wrap gap-x-6 gap-y-3 border-y border-mist py-4 font-mono text-xs text-slate">
-        {ledger.map((fact, index) => (
-          <span key={fact} className="flex items-center gap-6">
-            {fact}
-            {index < ledger.length - 1 && <span aria-hidden="true" className="hidden h-3 w-px bg-mist sm:inline-block" />}
-          </span>
-        ))}
-      </section>
-
-      <section className="mt-20">
-        <h2 className="font-display text-2xl font-semibold">{copy.featuredHeading}</h2>
-        <div className="mt-8 flex flex-col gap-16">
-          {featuredProjects.map((project) => (
-            <FeaturedProjectShowcase
-              key={project.id}
-              project={project}
-              locale={locale}
-              href={projectHref(project)}
-            />
-          ))}
-        </div>
-        <Link href={copy.projectsHref} className="mt-10 inline-block font-mono text-sm text-blue hover:underline">
-          {copy.viewAllProjects}
-        </Link>
-      </section>
-
-      <section className="mt-20">
-        <h2 className="font-display text-2xl font-semibold">{copy.methodHeading}</h2>
-        <ol className="mt-8 grid gap-8 sm:grid-cols-2">
-          {methodPoints.map((point, index) => (
-            <li key={point.id} className="flex gap-4">
-              <span className="font-mono text-sm text-slate">{String(index + 1).padStart(2, '0')}</span>
-              <div>
-                <h3 className="font-medium">{point.title[locale]}</h3>
-                <p className="mt-1 text-sm text-slate">{point.body[locale]}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-    </div>
+    </SealScene>
   );
 }
