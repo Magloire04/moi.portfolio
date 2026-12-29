@@ -1,5 +1,6 @@
 import { HomePage } from '@/components/pages/HomePage';
 import { getProjects, getSettings } from '@/lib/api';
+import { buildHomeStructuredData, serializeStructuredData } from '@/lib/metadata';
 
 export default async function HomeRoute() {
   const [{ data: featured }, settings] = await Promise.all([
@@ -7,5 +8,13 @@ export default async function HomeRoute() {
     getSettings(),
   ]);
 
-  return <HomePage locale="en" featuredProjects={featured.filter((p) => p.featured)} settings={settings} />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeStructuredData(buildHomeStructuredData('en')) }}
+      />
+      <HomePage locale="en" featuredProjects={featured.filter((p) => p.featured)} settings={settings} />
+    </>
+  );
 }

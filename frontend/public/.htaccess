@@ -1,3 +1,6 @@
+# Un dossier sans page d'accueil répond 403 au lieu de lister ses fichiers.
+Options -Indexes
+
 # En-têtes de sécurité HTTP du site statique, ajoutés par Apache à chaque réponse.
 #
 # - HSTS : le navigateur n'ouvre plus le site qu'en HTTPS pendant un an. Sans

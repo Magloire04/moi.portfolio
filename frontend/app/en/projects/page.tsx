@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
 import { ProjectsIndexPage } from '@/components/pages/ProjectsIndexPage';
 import { getProjects } from '@/lib/api';
-import { STATIC_PAGE_PATH_PAIRS, toLanguageAlternates } from '@/lib/routes';
+import { buildPageMetadata } from '@/lib/metadata';
+import { STATIC_PAGE_PATH_PAIRS } from '@/lib/routes';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  locale: 'en',
+  paths: STATIC_PAGE_PATH_PAIRS.projects,
   title: 'Projects',
   description:
     'Oeil 360° Finance, Dis oui, Après mon bac, CYPASS: the context, technical decisions and results of my projects.',
-  alternates: toLanguageAlternates(STATIC_PAGE_PATH_PAIRS.projects),
-};
+});
 
 export default async function ProjectsRoute() {
   const { data: projects } = await getProjects({ limit: 100 });

@@ -2,22 +2,24 @@ import type { Metadata } from 'next';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { fontVariables } from '@/lib/fonts';
-import { SITE_URL, STATIC_PAGE_PATH_PAIRS, toLanguageAlternates } from '@/lib/routes';
+import { buildPageMetadata } from '@/lib/metadata';
+import { SITE_URL, STATIC_PAGE_PATH_PAIRS } from '@/lib/routes';
 import '../globals.css';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: 'TECHNUM, Elisée Atonde, développeur full-stack',
-    template: '%s | TECHNUM',
-  },
+const home = buildPageMetadata({
+  locale: 'fr',
+  paths: STATIC_PAGE_PATH_PAIRS.home,
+  title: 'TECHNUM, Elisée Atonde, développeur full-stack',
   description:
     'Développement web sur-mesure au Bénin : applications de gestion, identité numérique, traçabilité, conformité APDP.',
-  // Correct for the home pages themselves ('/' and '/en/'). Every other page
-  // under this layout sets its own `alternates` in its `metadata`/`generateMetadata`
-  // export — Next.js does NOT recompute this per leaf page, it inherits this exact
-  // value verbatim from the nearest ancestor segment that defines it.
-  alternates: toLanguageAlternates(STATIC_PAGE_PATH_PAIRS.home),
+});
+
+// Ces valeurs décrivent l'accueil. Next.js les transmet telles quelles aux pages qui ne
+// définissent pas les leurs : chaque autre page appelle donc aussi `buildPageMetadata`.
+export const metadata: Metadata = {
+  ...home,
+  metadataBase: new URL(SITE_URL),
+  title: { default: home.title, template: '%s | TECHNUM' },
 };
 
 export default function FrenchRootLayout({ children }: { children: React.ReactNode }) {
