@@ -1,9 +1,10 @@
 // @vitest-environment node
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { flattenSegmentFiles, writeStaticCacheRules } from './finalize-export.mjs';
+import { flattenSegmentFiles, writeContentSecurityPolicies, writeStaticCacheRules } from './finalize-export.mjs';
 
 let outDirectory: string;
 
@@ -50,5 +51,44 @@ describe('writeStaticCacheRules', () => {
 
     expect(readFileSync(path.join(outDirectory, '_next/static/.htaccess'), 'utf8')).toContain('immutable');
     expect(existsSync(path.join(outDirectory, '.htaccess'))).toBe(false);
+  });
+});
+
+describe('writeContentSecurityPolicies', () => {
+  const read = (relativePath: string) => readFileSync(path.join(outDirectory, relativePath), 'utf8');
+  const hash = (script: string) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`;
+
+  it('allows the inline scripts of each page by hash, never all of them', () => {
+    write('.htaccess', '');
+    write('index.html', '<script src="/a.js" async=""></script><script>home()</script>');
+    write('contact/index.html', '<script>contact()</script><script id="x">second()</script>');
+
+    expect(writeContentSecurityPolicies(outDirectory)).toBe(2);
+
+    const contact = read('contact/.htaccess');
+    expect(contact).toContain(`script-src 'self' ${hash('contact()')} ${hash('second()')};`);
+    expect(contact).not.toContain(hash('home()'));
+    expect(read('.htaccess')).toContain(`script-src 'self' ${hash('home()')};`);
+  });
+
+  it('ignores JSON-LD, which the browser never executes', () => {
+    write('.htaccess', '');
+    write('index.html', '<script type="application/ld+json">{"a":1}</script>');
+
+    writeContentSecurityPolicies(outDirectory);
+
+    expect(read('.htaccess')).toContain("script-src 'self';");
+  });
+
+  it('only reports, and only on the static pages', () => {
+    write('.htaccess', 'Options -Indexes\n');
+    write('index.html', '');
+
+    writeContentSecurityPolicies(outDirectory);
+
+    const rules = read('.htaccess');
+    expect(rules).toMatch(/^Options -Indexes\n/);
+    expect(rules).toMatch(/<Files "index\.html">[\s\S]*Content-Security-Policy-Report-Only[\s\S]*<\/Files>/);
+    expect(rules).not.toContain('Content-Security-Policy "');
   });
 });
