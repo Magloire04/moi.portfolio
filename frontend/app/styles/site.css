@@ -199,12 +199,14 @@
 .profile__text { display: grid; justify-items: start; gap: var(--space-lg); }
 .profile__facts { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-xl); margin: 0; padding: 0; font-weight: 600; list-style: none; }
 .profile__photo { width: 100%; aspect-ratio: 4 / 5; }
+img.profile__photo { height: auto; border: var(--rule-heavy) solid var(--color-ink); object-fit: cover; }
 .slot { display: grid; place-content: center; gap: var(--space-2xs); padding: var(--space-lg); border: var(--rule-heavy) dashed var(--color-muted); color: var(--color-muted); text-align: center; }
 .section { margin-top: var(--section-gap-s); }
 .section > h2 { margin-bottom: var(--space-xl); }
 .timeline { margin: 0; padding: 0; list-style: none; }
 .timeline li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-xs) var(--space-2xl); padding-block: var(--space-lg); border-top: var(--rule-heavy) solid var(--color-ink); }
 .timeline__when { font-weight: 600; }
+.timeline h3 + p { max-width: 62ch; margin-top: var(--space-xs); }
 
 /* Méthode : chaque feuille vient recouvrir la précédente, dont le titre reste visible */
 .sheets { margin: 0; padding: 0; list-style: none; }

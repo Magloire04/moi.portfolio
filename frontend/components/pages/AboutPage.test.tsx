@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { profile } from '@/content/profile';
 import { AboutPage } from './AboutPage';
 
 describe('AboutPage', () => {
@@ -23,8 +24,21 @@ describe('AboutPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: /Elisée Magloire Atonde/i })).toBeInTheDocument();
   });
 
-  it('keeps a visible place for the photo, the timeline and the resume until they are provided', () => {
+  it('shows the photo, the resume and the timeline', () => {
+    render(<AboutPage locale="fr" />);
+
+    expect(screen.getByRole('img', { name: 'Elisée Magloire ATONDE' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Télécharger mon CV (PDF)' })).toHaveAttribute('href', profile.cv);
+    for (const milestone of profile.milestones) {
+      expect(screen.getByRole('heading', { level: 3, name: milestone.title.fr })).toBeInTheDocument();
+    }
+  });
+
+  it('keeps a visible place for the photo, the timeline and the resume when they are missing', () => {
+    const provided = { ...profile };
+    Object.assign(profile, { photo: null, cv: null, milestones: [] });
     const { container } = render(<AboutPage locale="fr" />);
+    Object.assign(profile, provided);
 
     expect(screen.getByText('Photo à venir')).toBeInTheDocument();
     expect(screen.getByText('CV en PDF : à venir')).toBeInTheDocument();

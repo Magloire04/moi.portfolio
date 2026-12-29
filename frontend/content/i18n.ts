@@ -24,6 +24,7 @@ export interface Dictionary {
     backHome: string;
   };
   legal: {
+    legalNotice: string;
     privacyPolicy: string;
     termsOfUse: string;
   };
@@ -54,6 +55,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       backHome: "Retour à l'accueil",
     },
     legal: {
+      legalNotice: 'Mentions légales',
       privacyPolicy: 'Politique de confidentialité',
       termsOfUse: "Conditions d'utilisation",
     },
@@ -82,6 +84,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       backHome: 'Back to home',
     },
     legal: {
+      legalNotice: 'Legal Notice',
       privacyPolicy: 'Privacy Policy',
       termsOfUse: 'Terms of Use',
     },

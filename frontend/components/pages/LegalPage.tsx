@@ -27,7 +27,9 @@ export function LegalPage({
         {sections.map((section) => (
           <section key={section.id} className="chapter">
             <h2>{section.heading[locale]}</h2>
-            <p>{section.body[locale]}</p>
+            {section.body[locale].split('\n').map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           </section>
         ))}
       </div>

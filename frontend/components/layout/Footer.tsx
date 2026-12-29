@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { getDictionary } from '@/content/i18n';
 import type { Locale } from '@/lib/types';
 
-const FR_LEGAL_HREFS = { privacyPolicy: '/politique-de-confidentialite', termsOfUse: '/conditions-generales-utilisation' };
-const EN_LEGAL_HREFS = { privacyPolicy: '/en/privacy-policy', termsOfUse: '/en/terms-of-use' };
+const FR_LEGAL_HREFS = { legalNotice: '/mentions-legales', privacyPolicy: '/politique-de-confidentialite', termsOfUse: '/conditions-generales-utilisation' };
+const EN_LEGAL_HREFS = { legalNotice: '/en/legal-notice', privacyPolicy: '/en/privacy-policy', termsOfUse: '/en/terms-of-use' };
 
 export function Footer({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
@@ -17,6 +17,9 @@ export function Footer({ locale }: { locale: Locale }) {
           Elisée Magloire ATONDE, {year}. {dictionary.footer.rights}
         </p>
         <ul className="colophon__links">
+          <li>
+            <Link href={legalHrefs.legalNotice}>{dictionary.legal.legalNotice}</Link>
+          </li>
           <li>
             <Link href={legalHrefs.privacyPolicy}>{dictionary.legal.privacyPolicy}</Link>
           </li>
