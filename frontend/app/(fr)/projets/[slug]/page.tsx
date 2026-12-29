@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { ProjectDetailPage } from '@/components/pages/ProjectDetailPage';
 import { getProject, getProjects } from '@/lib/api';
-import { getProjectPathPair, toLanguageAlternates } from '@/lib/routes';
+import { buildPageMetadata } from '@/lib/metadata';
+import { getProjectPathPair } from '@/lib/routes';
 
 export async function generateStaticParams() {
   const { data: projects } = await getProjects({ limit: 100 });
@@ -16,11 +17,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = await getProject(slug);
 
-  return {
-    title: project.title.fr,
+  return buildPageMetadata({
+    locale: 'fr',
+    paths: getProjectPathPair(slug),
+    title: `${project.title.fr}, étude de cas`,
     description: project.tagline.fr,
-    alternates: toLanguageAlternates(getProjectPathPair(slug)),
-  };
+  });
 }
 
 export default async function ProjetDetailRoute({
