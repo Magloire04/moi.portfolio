@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError, submitContactMessage } from '@/lib/api';
 import type { Locale } from '@/lib/types';
 
@@ -12,12 +12,13 @@ const COPY = {
     projectInterest: 'Projet concerné (optionnel)',
     submit: 'Envoyer',
     submitting: 'Envoi en cours…',
-    success: 'Message envoyé, je vous réponds rapidement.',
+    success: 'Message envoyé. Je vous réponds par e-mail.',
     genericError: "Une erreur est survenue, réessayez dans un instant.",
     validation: {
-      required: 'Ce champ est requis.',
-      invalidEmail: 'Adresse e-mail invalide.',
-      tooLong: 'Ce champ est trop long.',
+      name: 'Indiquez votre nom.',
+      email: 'Indiquez une adresse e-mail complète, par exemple nom@domaine.bj.',
+      message: 'Écrivez votre message.',
+      tooLong: 'Ce texte est trop long.',
     },
   },
   en: {
@@ -27,19 +28,20 @@ const COPY = {
     projectInterest: 'Project of interest (optional)',
     submit: 'Send',
     submitting: 'Sending…',
-    success: "Message sent, I'll get back to you shortly.",
+    success: "Message sent. I'll reply by email.",
     genericError: 'Something went wrong, please try again in a moment.',
     validation: {
-      required: 'This field is required.',
-      invalidEmail: 'Invalid email address.',
-      tooLong: 'This field is too long.',
+      name: 'Enter your name.',
+      email: 'Enter a full email address, such as name@domain.com.',
+      message: 'Write your message.',
+      tooLong: 'This text is too long.',
     },
   },
 } as const;
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
-// Basic shape check only — not a full RFC 5322 validator. Just needs to catch the
+// Basic shape check only, not a full RFC 5322 validator. Just needs to catch the
 // obviously-invalid case the native `type="email"` constraint used to catch before
 // `noValidate` disabled it.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -51,25 +53,28 @@ type ContactFormValues = {
   projectInterest?: string;
 };
 
-type ValidationCopy = { required: string; invalidEmail: string; tooLong: string };
+type FieldName = 'name' | 'email' | 'projectInterest' | 'message';
+type FieldError = { field: FieldName; message: string };
+type ValidationCopy = { name: string; email: string; message: string; tooLong: string };
 
 /**
  * Client-side mirror of the backend's `StoreContactMessageRequest` rules (see
  * backend/openapi.yaml). Runs before the API call so a visitor gets instant feedback
  * without a round trip; the backend remains the authoritative validator regardless.
  */
-function validateContactForm(values: ContactFormValues, copy: ValidationCopy): string | null {
-  if (!values.name.trim()) return copy.required;
-  if (values.name.length > 120) return copy.tooLong;
+function validateContactForm(values: ContactFormValues, copy: ValidationCopy): FieldError | null {
+  const { name, email, message, projectInterest = '' } = values;
 
-  if (!values.email.trim()) return copy.required;
-  if (values.email.length > 180) return copy.tooLong;
-  if (!EMAIL_PATTERN.test(values.email)) return copy.invalidEmail;
+  if (!name.trim()) return { field: 'name', message: copy.name };
+  if (name.length > 120) return { field: 'name', message: copy.tooLong };
 
-  if (!values.message.trim()) return copy.required;
-  if (values.message.length > 5000) return copy.tooLong;
+  if (!EMAIL_PATTERN.test(email)) return { field: 'email', message: copy.email };
+  if (email.length > 180) return { field: 'email', message: copy.tooLong };
 
-  if (values.projectInterest && values.projectInterest.length > 120) return copy.tooLong;
+  if (projectInterest.length > 120) return { field: 'projectInterest', message: copy.tooLong };
+
+  if (!message.trim()) return { field: 'message', message: copy.message };
+  if (message.length > 5000) return { field: 'message', message: copy.tooLong };
 
   return null;
 }
@@ -78,6 +83,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
   const copy = COPY[locale];
   const [status, setStatus] = useState<Status>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [invalidField, setInvalidField] = useState<FieldName | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -99,12 +105,15 @@ export function ContactForm({ locale }: { locale: Locale }) {
     const validationError = validateContactForm(values, copy.validation);
     if (validationError) {
       setStatus('error');
-      setErrorMessage(validationError);
+      setErrorMessage(validationError.message);
+      setInvalidField(validationError.field);
+      formElement.querySelector<HTMLElement>(`#${validationError.field}`)?.focus();
       return;
     }
 
     setStatus('submitting');
     setErrorMessage('');
+    setInvalidField(null);
 
     try {
       await submitContactMessage({
@@ -127,62 +136,91 @@ export function ContactForm({ locale }: { locale: Locale }) {
   }
 
   if (status === 'success') {
-    return <p role="status" className="text-lg text-blue">{copy.success}</p>;
+    return (
+      <div className="sent">
+        <div className="sent__sheet" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <p role="status" className="lead">
+          {copy.success}
+        </p>
+      </div>
+    );
   }
 
-  const fieldClassName =
-    'mt-1.5 w-full rounded-md border border-mist bg-transparent px-3 py-2 text-ink outline-none transition-colors focus:border-blue';
-  const labelClassName = 'block font-mono text-xs uppercase tracking-wide text-slate';
+  const describe = (field: FieldName) => ({
+    id: field,
+    name: field,
+    'aria-invalid': invalidField === field || undefined,
+    'aria-describedby': invalidField === field ? 'form-error' : undefined,
+  });
+
+  const error = status === 'error' && (
+    <p role="alert" id="form-error" className="form__error">
+      {errorMessage}
+    </p>
+  );
 
   return (
     // noValidate: the backend is the authoritative validator (see backend/openapi.yaml) and
     // returns human-readable error messages we display ourselves; without this, the browser's
     // native constraint validation on the `type="email"` field silently blocks the submit event
     // for an invalid address, so our own error UI would never get a chance to show.
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
-      <div>
-        <label htmlFor="name" className={labelClassName}>{copy.name}</label>
-        <input id="name" name="name" type="text" required maxLength={120} className={fieldClassName} />
-      </div>
-
-      <div>
-        <label htmlFor="email" className={labelClassName}>{copy.email}</label>
-        <input id="email" name="email" type="email" required maxLength={180} className={fieldClassName} />
-      </div>
-
-      <div>
-        <label htmlFor="projectInterest" className={labelClassName}>{copy.projectInterest}</label>
-        <input id="projectInterest" name="projectInterest" type="text" maxLength={120} className={fieldClassName} />
-      </div>
-
-      <div>
-        <label htmlFor="message" className={labelClassName}>{copy.message}</label>
-        <textarea id="message" name="message" required maxLength={5000} rows={6} className={fieldClassName} />
-      </div>
+    <form onSubmit={handleSubmit} noValidate className="form">
+      <Field name="name" label={copy.name} error={invalidField === 'name' && error}>
+        <input {...describe('name')} type="text" autoComplete="name" required maxLength={120} />
+      </Field>
+      <Field name="email" label={copy.email} error={invalidField === 'email' && error}>
+        <input {...describe('email')} type="email" autoComplete="email" required maxLength={180} />
+      </Field>
+      <Field name="projectInterest" label={copy.projectInterest} error={invalidField === 'projectInterest' && error}>
+        <input {...describe('projectInterest')} type="text" maxLength={120} />
+      </Field>
+      <Field name="message" label={copy.message} error={invalidField === 'message' && error}>
+        <textarea {...describe('message')} required maxLength={5000} rows={6} />
+      </Field>
 
       {/* Honeypot: invisible to a human visitor (off-screen, unreachable by keyboard tab order,
           excluded from autofill), but present in the DOM for a bot to fill in. Any real content
-          here makes the backend silently drop the submission — see backend/openapi.yaml. */}
+          here makes the backend silently drop the submission; see backend/openapi.yaml. */}
       <input
         type="text"
         name="website"
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
-        className="absolute left-[-9999px] h-0 w-0 overflow-hidden"
+        className="form__trap"
       />
 
-      {status === 'error' && (
-        <p role="alert" className="text-sm text-error">{errorMessage}</p>
-      )}
+      {!invalidField && error}
 
-      <button
-        type="submit"
-        disabled={status === 'submitting'}
-        className="rounded-full bg-blue px-5 py-2.5 font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-50"
-      >
-        {status === 'submitting' ? copy.submitting : copy.submit}
-      </button>
+      <div>
+        <button type="submit" disabled={status === 'submitting'} className="btn btn--primary">
+          {status === 'submitting' ? copy.submitting : copy.submit}
+        </button>
+      </div>
     </form>
+  );
+}
+
+function Field({
+  name,
+  label,
+  error,
+  children,
+}: {
+  name: FieldName;
+  label: string;
+  error: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="field">
+      <label htmlFor={name}>{label}</label>
+      <div className="field__box">{children}</div>
+      {error}
+    </div>
   );
 }

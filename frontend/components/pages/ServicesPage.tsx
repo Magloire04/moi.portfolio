@@ -1,26 +1,36 @@
-import { services } from '@/content/services';
+import Link from 'next/link';
 import type { Locale } from '@/lib/types';
 
-const HEADING = { fr: 'Services', en: 'Services' };
-const INTRO = {
-  fr: 'Ce que TECHNUM livre concrètement, à travers les compétences appliquées sur les projets présentés dans le portfolio.',
-  en: 'What TECHNUM actually delivers, through the skills applied across the projects shown in this portfolio.',
-};
+const COPY = {
+  fr: {
+    title: 'Mes services passent par TECHNUM',
+    text: 'Applications, sites web, conformité : les prestations sont présentées sur bytechnum.com.',
+    technum: 'Voir les services de TECHNUM',
+    projects: { href: '/projets', label: 'Mes projets' },
+  },
+  en: {
+    title: 'I offer my services through TECHNUM',
+    text: 'Applications, websites, compliance: the services are presented on bytechnum.com, in French.',
+    technum: 'See TECHNUM services',
+    projects: { href: '/en/projects', label: 'My projects' },
+  },
+} as const;
 
+/** L'adresse reste valable pour les anciens liens ; le détail vit sur bytechnum.com, sans doublon. */
 export function ServicesPage({ locale }: { locale: Locale }) {
-  return (
-    <div className="mx-auto max-w-5xl px-6 py-16 sm:py-24">
-      <h1 className="font-display text-3xl font-semibold sm:text-4xl">{HEADING[locale]}</h1>
-      <p className="mt-3 max-w-2xl text-lg text-slate">{INTRO[locale]}</p>
+  const copy = COPY[locale];
 
-      <div className="mt-12 grid gap-10 sm:grid-cols-2">
-        {services.map((service, index) => (
-          <article key={service.id} className="border-t border-mist pt-5">
-            <p className="font-mono text-xs text-slate">{String(index + 1).padStart(2, '0')}</p>
-            <h2 className="mt-2 font-medium">{service.title[locale]}</h2>
-            <p className="mt-2 text-sm text-slate">{service.description[locale]}</p>
-          </article>
-        ))}
+  return (
+    <div className="page page__intro">
+      <h1>{copy.title}</h1>
+      <p className="lead">{copy.text}</p>
+      <div className="actions">
+        <a className="btn btn--primary" href="https://bytechnum.com/services">
+          {copy.technum}
+        </a>
+        <Link className="text-link" href={copy.projects.href}>
+          {copy.projects.label}
+        </Link>
       </div>
     </div>
   );

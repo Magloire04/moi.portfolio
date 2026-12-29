@@ -21,11 +21,13 @@ describe('getAlternateHref', () => {
     expect(getAlternateHref('/a-propos', 'fr')).toBe('/en/about');
     expect(getAlternateHref('/services', 'fr')).toBe('/en/services');
     expect(getAlternateHref('/contact', 'fr')).toBe('/en/contact');
+    expect(getAlternateHref('/mentions-legales', 'fr')).toBe('/en/legal-notice');
   });
 
   it('translates static EN segments back to their FR equivalents', () => {
     expect(getAlternateHref('/en/projects', 'en')).toBe('/projets');
     expect(getAlternateHref('/en/about', 'en')).toBe('/a-propos');
+    expect(getAlternateHref('/en/legal-notice', 'en')).toBe('/mentions-legales');
   });
 
   it('preserves a shared slug on project detail pages', () => {

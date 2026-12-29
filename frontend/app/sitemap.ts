@@ -9,8 +9,12 @@ export const dynamic = 'force-static';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { data: projects } = await getProjects({ limit: 100 });
 
+  // La page Services renvoie vers bytechnum.com et n'est pas indexée.
+  const indexedPages = Object.values(STATIC_PAGE_PATH_PAIRS).filter(
+    (pair) => pair !== STATIC_PAGE_PATH_PAIRS.services,
+  );
   const pathPairs = [
-    ...Object.values(STATIC_PAGE_PATH_PAIRS),
+    ...indexedPages,
     ...projects.map((project) => getProjectPathPair(project.slug)),
   ];
 

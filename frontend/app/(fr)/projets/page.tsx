@@ -6,7 +6,7 @@ import { STATIC_PAGE_PATH_PAIRS, toLanguageAlternates } from '@/lib/routes';
 export const metadata: Metadata = {
   title: 'Projets',
   description:
-    "Études de cas de projets TECHNUM : produits internes et mandats clients, du POC d'identité numérique aux applications de gestion en production.",
+    'Oeil 360° Finance, Dis oui, Après mon bac, CYPASS : contexte, choix techniques et résultat de mes projets.',
   alternates: toLanguageAlternates(STATIC_PAGE_PATH_PAIRS.projects),
 };
 
