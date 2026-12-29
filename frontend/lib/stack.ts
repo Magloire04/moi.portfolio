@@ -11,6 +11,8 @@ interface Box {
 const LIVE = 'is-live';
 const TALL_ENOUGH = '(min-height: 31.25rem)';
 const ENTRANCE_STEP = 55;
+/** Sans défilement depuis ce délai, en millisecondes, la feuille se redresse. */
+const REST_DELAY = 110;
 
 /**
  * Scène de l'accueil : les captures des projets sont empilées en perspective. Au défilement,
@@ -49,6 +51,8 @@ export function mountStack(scene: HTMLElement): () => void {
   let boxes: Box[] = [];
   let state = 0;
   let offset = 0;
+  let lean = 0;
+  let restTimer = 0;
   let pointerY = 0;
   let entersAt = 0;
 
@@ -104,8 +108,8 @@ export function mountStack(scene: HTMLElement): () => void {
         const cover = Math.max(width / box.width, height / box.height) * 1.02;
         return { x: width / 2, y: height / 2, tilt: 0, scale: cover };
       }
-      // Dès le premier cran de molette, la feuille s'incline vers sa sortie.
-      return { x: box.x, y: box.y - offset * 16, tilt: offset * offset * 0.14, scale: 1 };
+      // Pendant le défilement, la feuille penche vers sa sortie. À l'arrêt, elle se redresse.
+      return { x: box.x, y: box.y - lean * 16, tilt: lean * lean * 0.14, scale: 1 };
     }
 
     const reach = sheetWidth * size.height;
@@ -175,6 +179,12 @@ export function mountStack(scene: HTMLElement): () => void {
     const position = Math.max(0, Math.min(1, travelled)) * span;
     const index = Math.min(last, Math.floor(position));
     offset = Math.max(-1, Math.min(1, (position - index - 0.5) * 2));
+    lean = offset;
+    window.clearTimeout(restTimer);
+    restTimer = window.setTimeout(() => {
+      lean = 0;
+      loop.wake();
+    }, REST_DELAY);
     if (index !== state) show(index);
     loop.wake();
   }
@@ -267,6 +277,7 @@ export function mountStack(scene: HTMLElement): () => void {
 
   return () => {
     stop.abort();
+    window.clearTimeout(restTimer);
     rewind();
   };
 }
