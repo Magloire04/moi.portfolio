@@ -169,8 +169,8 @@ export const legalNoticeSections: LegalSection[] = [
     id: 'publisher',
     heading: { fr: 'Éditeur du site', en: 'Site publisher' },
     body: {
-      fr: 'Le site moi.bytechnum.com est édité par Elisée Magloire ATONDE, développeur full-stack, qui exploite la marque TECHNUM.\nDomicile : Porto-Novo, Bénin.\nTéléphone : +229 01 50 61 73 00.\nE-mail : elisee.atonde@bytechnum.com.\nNuméro RCCM : à venir.',
-      en: 'The website moi.bytechnum.com is published by Elisée Magloire ATONDE, full-stack developer, who runs the TECHNUM brand.\nAddress: Porto-Novo, Benin.\nPhone: +229 01 50 61 73 00.\nEmail: elisee.atonde@bytechnum.com.\nTrade register number (RCCM): to come.',
+      fr: 'Le site moi.bytechnum.com est édité par Elisée Magloire ATONDE, développeur full-stack, qui exploite la marque TECHNUM.\nDomicile : Porto-Novo, Bénin.\nTéléphone : +229 01 50 61 73 00.\nE-mail : elisee.atonde@bytechnum.com.',
+      en: 'The website moi.bytechnum.com is published by Elisée Magloire ATONDE, full-stack developer, who runs the TECHNUM brand.\nAddress: Porto-Novo, Benin.\nPhone: +229 01 50 61 73 00.\nEmail: elisee.atonde@bytechnum.com.',
     },
   },
   {
